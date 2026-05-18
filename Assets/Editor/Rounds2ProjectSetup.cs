@@ -202,8 +202,8 @@ namespace Rounds2.Editor
 
         private static Transform[] CreateSpawnPoints()
         {
-            Transform spawnA = CreateSpawnPoint("SpawnA", new Vector3(-4f, 0f, 0f));
-            Transform spawnB = CreateSpawnPoint("SpawnB", new Vector3(4f, 0f, 0f));
+            Transform spawnA = CreateSpawnPoint("SpawnA", new Vector3(-5.4f, 0f, 0f));
+            Transform spawnB = CreateSpawnPoint("SpawnB", new Vector3(5.4f, 0f, 0f));
             return new[] { spawnA, spawnB };
         }
 
@@ -240,7 +240,7 @@ namespace Rounds2.Editor
             GameObject cameraObject = new("Main Camera");
             Camera camera = cameraObject.AddComponent<Camera>();
             camera.orthographic = true;
-            camera.orthographicSize = 5.5f;
+            camera.orthographicSize = 5.7f;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.05f, 0.06f, 0.07f, 1f);
             cameraObject.tag = "MainCamera";
@@ -250,10 +250,10 @@ namespace Rounds2.Editor
         private static void CreateArenaBounds()
         {
             Sprite wallSprite = CreateSquareSprite("Assets/Prefabs/ArenaWallSprite.png");
-            CreateWall("TopWall", new Vector3(0f, 5.1f, 0f), new Vector3(10.5f, 0.3f, 1f), wallSprite);
-            CreateWall("BottomWall", new Vector3(0f, -5.1f, 0f), new Vector3(10.5f, 0.3f, 1f), wallSprite);
-            CreateWall("LeftWall", new Vector3(-5.1f, 0f, 0f), new Vector3(0.3f, 10.5f, 1f), wallSprite);
-            CreateWall("RightWall", new Vector3(5.1f, 0f, 0f), new Vector3(0.3f, 10.5f, 1f), wallSprite);
+            CreateWall("TopWall", new Vector3(0f, 5.4f, 0f), new Vector3(14.7f, 0.3f, 1f), wallSprite);
+            CreateWall("BottomWall", new Vector3(0f, -5.4f, 0f), new Vector3(14.7f, 0.3f, 1f), wallSprite);
+            CreateWall("LeftWall", new Vector3(-7.2f, 0f, 0f), new Vector3(0.3f, 11.1f, 1f), wallSprite);
+            CreateWall("RightWall", new Vector3(7.2f, 0f, 0f), new Vector3(0.3f, 11.1f, 1f), wallSprite);
         }
 
         private static void CreateWall(string name, Vector3 position, Vector3 scale, Sprite sprite)
