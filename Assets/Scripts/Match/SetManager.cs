@@ -85,6 +85,7 @@ namespace Rounds2.Match
             Debug.Log($"Rounds2 registered player {health.name} with HP {health.Current}.");
             UpdateScoreHud();
             UpdateHealthHud();
+            UpdateCardHud();
         }
 
         [Server]
@@ -176,6 +177,7 @@ namespace Rounds2.Match
             rewardHudText = string.Empty;
             UpdateDraftHud();
             UpdateHealthHud();
+            UpdateCardHud();
         }
 
         [Server]
@@ -206,6 +208,7 @@ namespace Rounds2.Match
             RoundCombatGate.Open();
             UpdateScoreHud();
             UpdateHealthHud();
+            UpdateCardHud();
             Debug.Log("Match reset by development shortcut.");
         }
 
@@ -238,6 +241,7 @@ namespace Rounds2.Match
             pendingDraftPlayerIndex = -1;
             draftChoiceUnlockTimeSeconds = 0f;
             UpdateDraftHud();
+            UpdateCardHud();
             UpdateScoreHud();
             ScheduleRoundReset();
         }
@@ -369,6 +373,28 @@ namespace Rounds2.Match
             else
             {
                 ScoreHud.SetScoreText(text);
+            }
+        }
+
+        [ObserversRpc(BufferLast = true, RunLocally = true)]
+        private void SetCardHudObserversRpc(string text)
+        {
+            CardHud.SetCardText(text);
+        }
+
+        private void UpdateCardHud()
+        {
+            IReadOnlyList<CardId> leftCards = players.Count > 0 ? EnsureCardLoadout(players[0]).Cards : null;
+            IReadOnlyList<CardId> rightCards = players.Count > 1 ? EnsureCardLoadout(players[1]).Cards : null;
+            string text = CardHudText.FormatMatchCards(leftCards, rightCards);
+
+            if (ShouldSyncObservers())
+            {
+                SetCardHudObserversRpc(text);
+            }
+            else
+            {
+                CardHud.SetCardText(text);
             }
         }
 

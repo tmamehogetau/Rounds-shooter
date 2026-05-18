@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Rounds2.Cards;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -17,6 +18,7 @@ namespace Rounds2.UI
 
         private readonly Text[] cardTexts = new Text[CardChoiceCount];
         private readonly GameObject[] cardPanels = new GameObject[CardChoiceCount];
+        private readonly Image[] cardPanelImages = new Image[CardChoiceCount];
 
         [SerializeField] private GameObject draftRoot;
         [SerializeField] private Text draftText;
@@ -65,8 +67,9 @@ namespace Rounds2.UI
             Transform row = CreateCardRow(hud.draftRoot.transform);
             for (int i = 0; i < CardChoiceCount; i++)
             {
-                hud.cardPanels[i] = CreateCardPanel(row, i + 1, out Text cardText);
+                hud.cardPanels[i] = CreateCardPanel(row, i + 1, out Text cardText, out Image panelImage);
                 hud.cardTexts[i] = cardText;
+                hud.cardPanelImages[i] = panelImage;
             }
 
             hud.ApplyText(string.Empty);
@@ -123,14 +126,14 @@ namespace Rounds2.UI
             return rowObject.transform;
         }
 
-        private static GameObject CreateCardPanel(Transform parent, int choiceNumber, out Text cardText)
+        private static GameObject CreateCardPanel(Transform parent, int choiceNumber, out Text cardText, out Image panelImage)
         {
             GameObject panelObject = new($"DraftCardPanel{choiceNumber}");
             panelObject.transform.SetParent(parent, false);
             RectTransform panelRect = panelObject.AddComponent<RectTransform>();
             panelRect.sizeDelta = new Vector2(300f, 118f);
 
-            Image panelImage = panelObject.AddComponent<Image>();
+            panelImage = panelObject.AddComponent<Image>();
             panelImage.color = new Color(0.07f, 0.08f, 0.1f, 0.88f);
 
             Button button = panelObject.AddComponent<Button>();
@@ -221,6 +224,32 @@ namespace Rounds2.UI
             cardPanels[index].SetActive(hasText);
             cardTexts[index].text = text.Replace(" | ", "\n");
             cardTexts[index].enabled = hasText;
+            SetCardCategory(index, TryParseCategory(text));
+        }
+
+        private void SetCardCategory(int index, CardCategory? category)
+        {
+            if (cardPanelImages[index] == null)
+            {
+                return;
+            }
+
+            cardPanelImages[index].color = category.HasValue
+                ? CardCategoryStyle.ColorFor(category.Value)
+                : new Color(0.07f, 0.08f, 0.1f, 0.88f);
+        }
+
+        private static CardCategory? TryParseCategory(string text)
+        {
+            foreach (CardCategory category in Enum.GetValues(typeof(CardCategory)))
+            {
+                if (text.Contains($" | {category} | ", StringComparison.Ordinal))
+                {
+                    return category;
+                }
+            }
+
+            return null;
         }
     }
 }

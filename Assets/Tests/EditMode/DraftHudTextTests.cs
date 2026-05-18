@@ -97,5 +97,49 @@ namespace Rounds2.Tests.EditMode
             Assert.IsTrue(source.Contains("rewardHudText = string.Empty", StringComparison.Ordinal));
             Assert.IsTrue(source.Contains(": rewardHudText", StringComparison.Ordinal));
         }
+
+        [Test]
+        public void CardHudTextSummarizesOwnedCardsByPlayer()
+        {
+            string text = CardHudText.FormatPlayerCards(
+                playerNumber: 1,
+                new[]
+                {
+                    CardId.BurstShot,
+                    CardId.BurstShot,
+                    CardId.FastReload
+                });
+
+            Assert.AreEqual("P1 CARDS\n[SHOT] Burst Shot x2\n[RELOAD] Fast Reload x1", text);
+        }
+
+        [Test]
+        public void CardHudTextShowsEmptyState()
+        {
+            string text = CardHudText.FormatPlayerCards(playerNumber: 2, Array.Empty<CardId>());
+
+            Assert.AreEqual("P2 CARDS\nNo cards", text);
+        }
+
+        [Test]
+        public void DraftHudUsesCategoryStyleForCardPanels()
+        {
+            string sourcePath = Path.Combine(Application.dataPath, "Scripts", "UI", "DraftHud.cs");
+            string source = File.ReadAllText(sourcePath);
+
+            Assert.IsTrue(source.Contains("CardCategoryStyle.ColorFor", StringComparison.Ordinal));
+            Assert.IsTrue(source.Contains("SetCardCategory", StringComparison.Ordinal));
+        }
+
+        [Test]
+        public void SetManagerSyncsOwnedCardHud()
+        {
+            string sourcePath = Path.Combine(Application.dataPath, "Scripts", "Match", "SetManager.cs");
+            string source = File.ReadAllText(sourcePath);
+
+            Assert.IsTrue(source.Contains("SetCardHudObserversRpc", StringComparison.Ordinal));
+            Assert.IsTrue(source.Contains("CardHudText.FormatMatchCards", StringComparison.Ordinal));
+            Assert.IsTrue(source.Contains("UpdateCardHud()", StringComparison.Ordinal));
+        }
     }
 }
