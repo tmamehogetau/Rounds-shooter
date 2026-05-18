@@ -72,7 +72,7 @@ namespace Rounds2.UI
                 weapon != null ? weapon.ReloadRemaining : 0f,
                 weapon != null ? weapon.ReloadSeconds : CombatTuning.ReloadSeconds,
                 shield != null ? shield.CooldownRemaining : 0f,
-                CombatTuning.ShieldCooldownSeconds);
+                shield != null ? shield.CooldownSeconds : CombatTuning.ShieldCooldownSeconds);
         }
 
         [ObserversRpc(BufferLast = true, RunLocally = true)]

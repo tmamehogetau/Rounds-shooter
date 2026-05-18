@@ -4,6 +4,7 @@ using FishNet.Managing;
 using FishNet.Managing.Predicting;
 using FishNet.Managing.Timing;
 using FishNet.Object;
+using Rounds2.Cards;
 using Rounds2.Combat;
 using Rounds2.Config;
 using Rounds2.Development;
@@ -48,6 +49,7 @@ namespace Rounds2.Editor
         public static void CreatePlayerPrefab()
         {
             GameObject playerObject = new("Player");
+            playerObject.transform.localScale = Vector3.one * CombatCardStats.Base.BodyScale;
             NetworkObject networkObject = playerObject.AddComponent<NetworkObject>();
             ConfigureLowLatencyNetworkObject(networkObject);
             ConfigureRigidbody2DPrediction(networkObject);

@@ -30,6 +30,7 @@ namespace Rounds2.Player
 
         public bool IsShielding => shield.IsShielding(Time.time);
         public float CooldownRemaining => shield.CooldownRemaining(Time.time);
+        public float CooldownSeconds => shield.CooldownSeconds;
         public string StatusLabel => shield.StatusLabel(Time.time);
 
         private void Awake()

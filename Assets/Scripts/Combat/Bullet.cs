@@ -13,9 +13,12 @@ namespace Rounds2.Combat
         private Collider2D[] colliders;
         private TrailRenderer trailRenderer;
         private NetworkObject owner;
+        private Vector3 baseLocalScale = Vector3.one;
         private float launchedAtSeconds;
         private float damageMultiplier = 1f;
         private float speedMultiplier = 1f;
+        private float projectileScaleMultiplier = 1f;
+        private float lifeStealPercent;
         private int bouncesRemaining;
         private bool impactDespawnPending;
         private bool canHitOwnerAfterRicochet;
@@ -23,6 +26,7 @@ namespace Rounds2.Combat
         private void Awake()
         {
             CacheComponents();
+            baseLocalScale = transform.localScale;
             ConfigureTrailRenderer(emitting: false);
         }
 
@@ -55,15 +59,30 @@ namespace Rounds2.Combat
 
         public void Launch(NetworkObject firingOwner, Vector2 direction, float damageMultiplier, float speedMultiplier, int projectileBounces)
         {
+            Launch(firingOwner, direction, damageMultiplier, speedMultiplier, projectileScaleMultiplier: 1f, projectileBounces, lifeStealPercent: 0f);
+        }
+
+        public void Launch(
+            NetworkObject firingOwner,
+            Vector2 direction,
+            float damageMultiplier,
+            float speedMultiplier,
+            float projectileScaleMultiplier,
+            int projectileBounces,
+            float lifeStealPercent)
+        {
             CacheComponents();
             ConfigureTrailRenderer(emitting: false);
             owner = firingOwner;
             launchedAtSeconds = Time.time;
             this.damageMultiplier = Mathf.Max(0.05f, damageMultiplier);
             this.speedMultiplier = Mathf.Max(0.1f, speedMultiplier);
+            this.projectileScaleMultiplier = Mathf.Max(0.1f, projectileScaleMultiplier);
+            this.lifeStealPercent = Mathf.Max(0f, lifeStealPercent);
             bouncesRemaining = Mathf.Max(0, projectileBounces);
             impactDespawnPending = false;
             canHitOwnerAfterRicochet = false;
+            ApplyProjectileScale();
             SetBulletCollidersEnabled(true);
             IgnoreOwnerCollisions();
             ApplyLaunchVelocity(direction);
@@ -86,6 +105,28 @@ namespace Rounds2.Combat
         {
             Vector2 launchDirection = direction.sqrMagnitude > 0.001f ? direction.normalized : Vector2.right;
             body.linearVelocity = launchDirection * CombatTuning.BulletSpeed * speedMultiplier;
+        }
+
+        private void ApplyProjectileScale()
+        {
+            transform.localScale = baseLocalScale * projectileScaleMultiplier;
+        }
+
+        private void ApplyLifeSteal(Health target, int dealtDamage)
+        {
+            if (lifeStealPercent <= 0f || dealtDamage <= 0 || owner == null)
+            {
+                return;
+            }
+
+            Health ownerHealth = owner.GetComponent<Health>();
+            if (ownerHealth == null || ownerHealth == target)
+            {
+                return;
+            }
+
+            int healAmount = Mathf.RoundToInt(dealtDamage * lifeStealPercent);
+            ownerHealth.Heal(healAmount);
         }
 
         private void OnTriggerEnter2D(Collider2D other)
@@ -122,7 +163,8 @@ namespace Rounds2.Combat
                 }
 
                 ApplyKnockback(health);
-                health.ApplyDamage(damage);
+                int dealtDamage = health.ApplyDamage(damage);
+                ApplyLifeSteal(health, dealtDamage);
                 if (IsSpawned)
                 {
                     Despawn();

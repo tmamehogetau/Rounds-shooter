@@ -28,6 +28,14 @@ namespace Rounds2.Tests.EditMode
         }
 
         [Test]
+        public void FromShooterScalesSpawnOffsetWithBodySize()
+        {
+            Vector2 spawn = WeaponSpawnPoint.FromShooter(Vector2.zero, Vector2.right, bodyScale: 0.5f);
+
+            Assert.AreEqual(new Vector2(CombatTuning.BulletSpawnForwardOffset * 0.5f, 0f), spawn);
+        }
+
+        [Test]
         public void ResolveRequestedSpawnAcceptsNearbyOwnerPrediction()
         {
             Vector2 serverSpawn = Vector2.zero;

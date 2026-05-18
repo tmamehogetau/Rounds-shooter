@@ -9,6 +9,12 @@ namespace Rounds2.Cards
         ShieldCoolant,
         QuickRounds,
         HeavyRounds,
-        Ricochet
+        Ricochet,
+        Barrage,
+        GiantBullet,
+        GlassCannon,
+        Bouncy,
+        Giant,
+        Vampire
     }
 }

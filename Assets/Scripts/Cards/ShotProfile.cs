@@ -9,7 +9,7 @@ namespace Rounds2.Cards
         public const int MaxBurstCount = 15;
         public const int MaxAmmoCost = MaxProjectileCount * MaxBurstCount;
         public const float MaxSpreadAngleDegrees = 90f;
-        public const float MinDamageMultiplier = 0.18f;
+        public const float MinDamageMultiplier = 0.05f;
         public const float MaxDamageMultiplier = 3f;
         public const float BurstIntervalSeconds = 0.08f;
 
@@ -20,6 +20,7 @@ namespace Rounds2.Cards
             int ammoCost,
             float damageMultiplier,
             float speedMultiplier,
+            float projectileScaleMultiplier,
             int projectileBounces)
         {
             ProjectileCount = Mathf.Clamp(projectileCount, 1, MaxProjectileCount);
@@ -28,6 +29,7 @@ namespace Rounds2.Cards
             AmmoCost = Mathf.Clamp(ammoCost, 1, MaxAmmoCost);
             DamageMultiplier = Mathf.Clamp(damageMultiplier, MinDamageMultiplier, MaxDamageMultiplier);
             SpeedMultiplier = Math.Max(0.1f, speedMultiplier);
+            ProjectileScaleMultiplier = Math.Max(0.1f, projectileScaleMultiplier);
             ProjectileBounces = Mathf.Max(0, projectileBounces);
         }
 
@@ -37,6 +39,7 @@ namespace Rounds2.Cards
         public int AmmoCost { get; }
         public float DamageMultiplier { get; }
         public float SpeedMultiplier { get; }
+        public float ProjectileScaleMultiplier { get; }
         public int ProjectileBounces { get; }
 
         public static ShotProfile Base => new(
@@ -46,11 +49,12 @@ namespace Rounds2.Cards
             ammoCost: 1,
             damageMultiplier: 1f,
             speedMultiplier: 1f,
+            projectileScaleMultiplier: 1f,
             projectileBounces: 0);
 
         public static ShotProfile Create(int projectileCount, int burstCount, float spreadAngleDegrees)
         {
-            return Create(projectileCount, burstCount, spreadAngleDegrees, speedMultiplier: 1f, damageMultiplier: 1f, projectileBounces: 0);
+            return Create(projectileCount, burstCount, spreadAngleDegrees, speedMultiplier: 1f, damageMultiplier: 1f, projectileScaleMultiplier: 1f, projectileBounces: 0);
         }
 
         public static ShotProfile Create(
@@ -59,20 +63,20 @@ namespace Rounds2.Cards
             float spreadAngleDegrees,
             float speedMultiplier,
             float damageMultiplier,
+            float projectileScaleMultiplier,
             int projectileBounces)
         {
             int clampedProjectiles = Mathf.Clamp(projectileCount, 1, MaxProjectileCount);
             int clampedBursts = Mathf.Clamp(burstCount, 1, MaxBurstCount);
-            int totalProjectiles = clampedProjectiles * clampedBursts;
-            float multiProjectileDamageMultiplier = Mathf.Max(MinDamageMultiplier, 1f / Mathf.Sqrt(totalProjectiles));
 
             return new ShotProfile(
                 clampedProjectiles,
                 clampedBursts,
                 spreadAngleDegrees,
                 ammoCost: clampedProjectiles * clampedBursts,
-                damageMultiplier: multiProjectileDamageMultiplier * damageMultiplier,
+                damageMultiplier,
                 speedMultiplier,
+                projectileScaleMultiplier,
                 projectileBounces);
         }
     }

@@ -14,6 +14,7 @@ namespace Rounds2.Tests.EditMode
             health.Reset(CombatTuning.BaseHealth);
 
             Assert.AreEqual(CombatTuning.BaseHealth, health.Current);
+            Assert.AreEqual(CombatTuning.BaseHealth, health.MaxHealth);
         }
 
         [Test]
@@ -36,6 +37,30 @@ namespace Rounds2.Tests.EditMode
             Assert.AreEqual(0, health.Current);
             Assert.IsTrue(health.IsDead);
             Assert.AreEqual(1, deathEvents);
+        }
+
+        [Test]
+        public void ResetCanApplyCardModifiedMaxHealth()
+        {
+            HealthState health = new();
+
+            health.Reset(180);
+
+            Assert.AreEqual(180, health.Current);
+            Assert.AreEqual(180, health.MaxHealth);
+        }
+
+        [Test]
+        public void HealRestoresHealthUpToMax()
+        {
+            HealthState health = new();
+            health.Reset(130);
+            health.ApplyDamage(80);
+
+            int healed = health.Heal(100);
+
+            Assert.AreEqual(80, healed);
+            Assert.AreEqual(130, health.Current);
         }
     }
 }

@@ -24,6 +24,20 @@ Latest technical smoke result:
 - Match winners: 1
 - Matched errors: 0
 
+Current post-MVP card set:
+
+- バースト
+- クイックリロード
+- パワーシールド
+- ディフェンダー
+- クイックショット
+- 弾幕
+- 巨大弾
+- グラスキャノン
+- バウンシー
+- 巨大
+- 吸血
+
 ## Priority 0: Blocking Fixes
 
 Only use this category for issues that invalidate the MVP loop.

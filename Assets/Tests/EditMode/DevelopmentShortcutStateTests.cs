@@ -45,8 +45,8 @@ namespace Rounds2.Tests.EditMode
 
             CardId selected = state.SelectNextCard();
 
-            Assert.AreEqual(CardId.SplitShot, selected);
-            Assert.AreEqual(CardId.SplitShot, state.SelectedCard);
+            Assert.AreEqual(CardId.FastReload, selected);
+            Assert.AreEqual(CardId.FastReload, state.SelectedCard);
         }
 
         [Test]
@@ -54,21 +54,23 @@ namespace Rounds2.Tests.EditMode
         {
             PlayerCardCollection cards = new();
             cards.Grant(CardId.BurstShot);
-            cards.Grant(CardId.SplitShot);
+            cards.Grant(CardId.Barrage);
             CombatCardStats stats = cards.BuildStats();
 
             string text = DevelopmentCardStatsText.Format(stats, cards.Count);
 
             StringAssert.Contains("CARDS 2", text);
-            StringAssert.Contains("mag 9", text);
-            StringAssert.Contains("reload 1.50s", text);
-            StringAssert.Contains("shot 2x2", text);
-            StringAssert.Contains("cost 4", text);
-            StringAssert.Contains("spread 10", text);
-            StringAssert.Contains("dmg x0.50", text);
+            StringAssert.Contains("mag 14", text);
+            StringAssert.Contains("reload 2.00s", text);
+            StringAssert.Contains("shot 5x3", text);
+            StringAssert.Contains("cost 15", text);
+            StringAssert.Contains("spread 32", text);
+            StringAssert.Contains("dmg x0.12", text);
             StringAssert.Contains("speed x1.00", text);
             StringAssert.Contains("bounce 0", text);
             StringAssert.Contains("shield 0.35s/4.00s", text);
+            StringAssert.Contains("hp 100", text);
+            StringAssert.Contains("scale x0.50", text);
         }
 
         [Test]

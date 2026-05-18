@@ -17,9 +17,9 @@ namespace Rounds2.Tests.EditMode
             string text = DraftHudText.FormatChoiceOffer(playerNumber: 1, offer);
 
             StringAssert.Contains("P1 CARD PICK", text);
-            StringAssert.Contains("[1] Burst Shot - +1 burst, +1 mag", text);
-            StringAssert.Contains("[2] Split Shot - +1 projectile, +1 mag", text);
-            StringAssert.Contains("[3] Fast Reload - reload -15%", text);
+            StringAssert.Contains("[1] バースト - burst +2, mag +3, damage -60%, reload +0.25s", text);
+            StringAssert.Contains("[2] クイックリロード - reload -70%", text);
+            StringAssert.Contains("[3] パワーシールド - shield +0.2s, cooldown +0.25s", text);
             Assert.IsFalse(text.Contains("Extra Ammo"));
         }
 
@@ -29,16 +29,16 @@ namespace Rounds2.Tests.EditMode
             CardDraftOffer offer = CardDraftOffer.Create(existingCardCount: 7);
             CardId[] ownedCards =
             {
-                CardId.Ricochet,
+                CardId.GlassCannon,
                 CardId.BurstShot,
                 CardId.BurstShot
             };
 
             string text = DraftHudText.FormatChoiceOffer(playerNumber: 1, offer, ownedCards);
 
-            StringAssert.Contains("[1] Ricochet - +1 bullet bounce | Projectile | Stack | Owned x1", text);
-            StringAssert.Contains("[2] Burst Shot - +1 burst, +1 mag | ShotCount | Stack | Owned x2", text);
-            StringAssert.Contains("[3] Split Shot - +1 projectile, +1 mag | ShotCount | Stack | New", text);
+            StringAssert.Contains("[1] グラスキャノン - damage +100%, hp x0.5, reload +0.25s | Projectile | Stack | Owned x1", text);
+            StringAssert.Contains("[2] バウンシー - bounce +2, damage +25%, reload +0.25s | Projectile | Stack | New", text);
+            StringAssert.Contains("[3] 巨大 - max hp +80 | Defense | Stack | New", text);
         }
 
         [Test]
@@ -54,7 +54,7 @@ namespace Rounds2.Tests.EditMode
             string text = DraftHudText.FormatReward(playerNumber: 1, CardId.BurstShot, ownedCards);
 
             StringAssert.Contains("P1 CARD GET", text);
-            StringAssert.Contains("Burst Shot - +1 burst, +1 mag | ShotCount | Stack | Owned x3", text);
+            StringAssert.Contains("バースト - burst +2, mag +3, damage -60%, reload +0.25s | ShotCount | Stack | Owned x3", text);
             Assert.AreEqual(2, text.Split('\n').Length);
         }
 
@@ -110,7 +110,7 @@ namespace Rounds2.Tests.EditMode
                     CardId.FastReload
                 });
 
-            Assert.AreEqual("P1 CARDS\n[SHOT] Burst Shot x2\n[RELOAD] Fast Reload x1", text);
+            Assert.AreEqual("P1 CARDS\n[SHOT] バースト x2\n[RELOAD] クイックリロード x1", text);
         }
 
         [Test]

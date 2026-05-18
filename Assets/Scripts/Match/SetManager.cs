@@ -415,7 +415,8 @@ namespace Rounds2.Match
             string text = HealthHudText.Format(
                 leftHealth,
                 rightHealth,
-                CombatTuning.BaseHealth,
+                GetMaxHealth(0),
+                GetMaxHealth(1),
                 GetCurrentAmmo(leftWeapon),
                 GetCurrentAmmo(rightWeapon),
                 GetMagazineSize(leftWeapon),
@@ -453,6 +454,11 @@ namespace Rounds2.Match
         private static int GetMagazineSize(WeaponController weapon)
         {
             return weapon != null ? weapon.MagazineSize : CombatTuning.MagazineSize;
+        }
+
+        private int GetMaxHealth(int playerIndex)
+        {
+            return playerIndex < players.Count ? players[playerIndex].MaxHealth : CombatTuning.BaseHealth;
         }
 
         private static string GetShieldStatus(PlayerShieldController shield)

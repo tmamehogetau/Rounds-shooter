@@ -13,7 +13,7 @@ namespace Rounds2.Tests.EditMode
             string sourcePath = Path.Combine(Application.dataPath, "Scripts", "Combat", "WeaponController.cs");
             string source = File.ReadAllText(sourcePath);
 
-            int launchIndex = source.IndexOf("bullet.Launch(NetworkObject, projectileAim, profile.DamageMultiplier, profile.SpeedMultiplier, profile.ProjectileBounces)", StringComparison.Ordinal);
+            int launchIndex = source.IndexOf("bullet.Launch(NetworkObject, projectileAim, profile.DamageMultiplier, profile.SpeedMultiplier, profile.ProjectileScaleMultiplier, profile.ProjectileBounces, stats.LifeStealPercent)", StringComparison.Ordinal);
             int spawnIndex = source.IndexOf("Spawn(bullet.gameObject)", StringComparison.Ordinal);
 
             Assert.GreaterOrEqual(launchIndex, 0);
@@ -29,7 +29,7 @@ namespace Rounds2.Tests.EditMode
 
             Assert.IsTrue(source.Contains("ShotProfile profile", StringComparison.Ordinal));
             Assert.IsTrue(source.Contains("ammo.TryConsumeShots(currentTime, profile.AmmoCost, out int consumedShots)", StringComparison.Ordinal));
-            Assert.IsTrue(source.Contains("StartCoroutine(FireBurst(profile, consumedShots", StringComparison.Ordinal));
+            Assert.IsTrue(source.Contains("StartCoroutine(FireBurst(stats, consumedShots", StringComparison.Ordinal));
             Assert.IsTrue(source.Contains("profile.ProjectileCount", StringComparison.Ordinal));
             Assert.IsTrue(source.Contains("profile.SpreadAngleDegrees", StringComparison.Ordinal));
         }
@@ -54,10 +54,10 @@ namespace Rounds2.Tests.EditMode
             string sourcePath = Path.Combine(Application.dataPath, "Scripts", "Combat", "WeaponController.cs");
             string source = File.ReadAllText(sourcePath);
 
-            Assert.IsTrue(source.Contains("private IEnumerator FireBurst(ShotProfile profile, int shotsToFire", StringComparison.Ordinal));
+            Assert.IsTrue(source.Contains("private IEnumerator FireBurst(CombatCardStats stats, int shotsToFire", StringComparison.Ordinal));
             Assert.IsTrue(source.Contains("int volleyShots = Mathf.Min(profile.ProjectileCount, remainingShots)", StringComparison.Ordinal));
             Assert.IsTrue(source.Contains("remainingShots -= volleyShots", StringComparison.Ordinal));
-            Assert.IsTrue(source.Contains("FireVolley(profile, volleyShots", StringComparison.Ordinal));
+            Assert.IsTrue(source.Contains("FireVolley(stats, volleyShots", StringComparison.Ordinal));
         }
 
         [Test]
@@ -68,7 +68,7 @@ namespace Rounds2.Tests.EditMode
 
             Assert.IsTrue(source.Contains("Vector2 burstSpawn = i == 0", StringComparison.Ordinal));
             int refreshIndex = source.IndexOf("Vector2 burstSpawn = i == 0", StringComparison.Ordinal);
-            int fireIndex = source.IndexOf("FireVolley(profile, volleyShots, burstSpawn, burstAim)", StringComparison.Ordinal);
+            int fireIndex = source.IndexOf("FireVolley(stats, volleyShots, burstSpawn, burstAim)", StringComparison.Ordinal);
 
             Assert.GreaterOrEqual(refreshIndex, 0);
             Assert.GreaterOrEqual(fireIndex, 0);
@@ -85,9 +85,9 @@ namespace Rounds2.Tests.EditMode
 
             Assert.IsTrue(source.Contains("Vector2 burstAim = i == 0", StringComparison.Ordinal));
             Assert.IsTrue(source.Contains(": player.AimDirection", StringComparison.Ordinal));
-            Assert.IsTrue(source.Contains("WeaponSpawnPoint.FromShooter(transform.position, burstAim)", StringComparison.Ordinal));
-            Assert.IsTrue(source.Contains("FireVolley(profile, volleyShots, burstSpawn, burstAim)", StringComparison.Ordinal));
-            Assert.IsFalse(source.Contains("FireVolley(profile, volleyShots, burstSpawn, aim)", StringComparison.Ordinal));
+            Assert.IsTrue(source.Contains("WeaponSpawnPoint.FromShooter(transform.position, burstAim, transform.lossyScale.x)", StringComparison.Ordinal));
+            Assert.IsTrue(source.Contains("FireVolley(stats, volleyShots, burstSpawn, burstAim)", StringComparison.Ordinal));
+            Assert.IsFalse(source.Contains("FireVolley(stats, volleyShots, burstSpawn, aim)", StringComparison.Ordinal));
         }
 
         [Test]
@@ -350,9 +350,11 @@ namespace Rounds2.Tests.EditMode
         {
             string weaponPath = Path.Combine(Application.dataPath, "Scripts", "Combat", "WeaponController.cs");
             string shieldPath = Path.Combine(Application.dataPath, "Scripts", "Player", "PlayerShieldController.cs");
+            string healthPath = Path.Combine(Application.dataPath, "Scripts", "Combat", "Health.cs");
             string statusPath = Path.Combine(Application.dataPath, "Scripts", "UI", "PlayerStatusDisplay.cs");
             string weaponSource = File.ReadAllText(weaponPath);
             string shieldSource = File.ReadAllText(shieldPath);
+            string healthSource = File.ReadAllText(healthPath);
             string statusSource = File.ReadAllText(statusPath);
 
             Assert.IsTrue(weaponSource.Contains("PlayerCardLoadout", StringComparison.Ordinal));
@@ -361,8 +363,26 @@ namespace Rounds2.Tests.EditMode
             Assert.IsTrue(weaponSource.Contains("public float ReloadSeconds => ammo.ReloadSeconds", StringComparison.Ordinal));
             Assert.IsTrue(shieldSource.Contains("PlayerCardLoadout", StringComparison.Ordinal));
             Assert.IsTrue(shieldSource.Contains("shield.Reset(stats.ShieldActiveSeconds, stats.ShieldCooldownSeconds)", StringComparison.Ordinal));
+            Assert.IsTrue(healthSource.Contains("state.Reset(stats.MaxHealth)", StringComparison.Ordinal));
+            Assert.IsTrue(healthSource.Contains("SetBodyScaleObserversRpc(stats.BodyScale)", StringComparison.Ordinal));
             Assert.IsTrue(statusSource.Contains("weapon != null ? weapon.MagazineSize : CombatTuning.MagazineSize", StringComparison.Ordinal));
             Assert.IsTrue(statusSource.Contains("weapon != null ? weapon.ReloadSeconds : CombatTuning.ReloadSeconds", StringComparison.Ordinal));
+        }
+
+        [Test]
+        public void WeaponPassesProjectileScaleAndLifeStealToBullets()
+        {
+            string weaponPath = Path.Combine(Application.dataPath, "Scripts", "Combat", "WeaponController.cs");
+            string bulletPath = Path.Combine(Application.dataPath, "Scripts", "Combat", "Bullet.cs");
+            string weaponSource = File.ReadAllText(weaponPath);
+            string bulletSource = File.ReadAllText(bulletPath);
+
+            Assert.IsTrue(weaponSource.Contains("profile.ProjectileScaleMultiplier", StringComparison.Ordinal));
+            Assert.IsTrue(weaponSource.Contains("stats.LifeStealPercent", StringComparison.Ordinal));
+            Assert.IsTrue(bulletSource.Contains("projectileScaleMultiplier", StringComparison.Ordinal));
+            Assert.IsTrue(bulletSource.Contains("lifeStealPercent", StringComparison.Ordinal));
+            Assert.IsTrue(bulletSource.Contains("owner.GetComponent<Health>()", StringComparison.Ordinal));
+            Assert.IsTrue(bulletSource.Contains("ownerHealth.Heal", StringComparison.Ordinal));
         }
 
         [Test]

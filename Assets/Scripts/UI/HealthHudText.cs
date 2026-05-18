@@ -74,11 +74,40 @@ namespace Rounds2.UI
             string leftShield,
             string rightShield)
         {
+            return Format(
+                leftHealth,
+                rightHealth,
+                maxHealth,
+                maxHealth,
+                leftAmmo,
+                rightAmmo,
+                leftMagazineSize,
+                rightMagazineSize,
+                leftReloading,
+                rightReloading,
+                leftShield,
+                rightShield);
+        }
+
+        public static string Format(
+            int leftHealth,
+            int rightHealth,
+            int leftMaxHealth,
+            int rightMaxHealth,
+            int leftAmmo,
+            int rightAmmo,
+            int leftMagazineSize,
+            int rightMagazineSize,
+            bool leftReloading,
+            bool rightReloading,
+            string leftShield,
+            string rightShield)
+        {
             int left = Math.Max(0, leftHealth);
             int right = Math.Max(0, rightHealth);
             string leftReload = leftReloading ? " Reloading" : string.Empty;
             string rightReload = rightReloading ? " Reloading" : string.Empty;
-            return $"P1 HP {left}/{maxHealth} Ammo {leftAmmo}/{leftMagazineSize}{leftReload} Shield {leftShield}    P2 HP {right}/{maxHealth} Ammo {rightAmmo}/{rightMagazineSize}{rightReload} Shield {rightShield}";
+            return $"P1 HP {left}/{leftMaxHealth} Ammo {leftAmmo}/{leftMagazineSize}{leftReload} Shield {leftShield}    P2 HP {right}/{rightMaxHealth} Ammo {rightAmmo}/{rightMagazineSize}{rightReload} Shield {rightShield}";
         }
     }
 }

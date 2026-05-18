@@ -66,7 +66,7 @@ namespace Rounds2.Combat
                 return;
             }
 
-            Vector2 requestedSpawn = WeaponSpawnPoint.FromShooter(transform.position, aim);
+            Vector2 requestedSpawn = WeaponSpawnPoint.FromShooter(transform.position, aim, transform.lossyScale.x);
             FireServerRpc(requestedSpawn, aim);
         }
 
@@ -85,7 +85,8 @@ namespace Rounds2.Combat
             }
 
             Vector2 aim = requestedAim.sqrMagnitude > 0.001f ? requestedAim.normalized : player.AimDirection;
-            ShotProfile profile = CurrentShotProfile();
+            CombatCardStats stats = CurrentCombatStats();
+            ShotProfile profile = stats.ShotProfile;
             if (!ammo.TryConsumeShots(currentTime, profile.AmmoCost, out int consumedShots))
             {
                 return;
@@ -95,7 +96,7 @@ namespace Rounds2.Combat
             NotifyAmmoChanged();
             PlayFireFeedbackObserversRpc(aim);
 
-            StartCoroutine(FireBurst(profile, consumedShots, requestedSpawn, aim));
+            StartCoroutine(FireBurst(stats, consumedShots, requestedSpawn, aim));
         }
 
         [ObserversRpc(RunLocally = true)]
@@ -108,8 +109,9 @@ namespace Rounds2.Combat
             }
         }
 
-        private IEnumerator FireBurst(ShotProfile profile, int shotsToFire, Vector2 requestedSpawn, Vector2 aim)
+        private IEnumerator FireBurst(CombatCardStats stats, int shotsToFire, Vector2 requestedSpawn, Vector2 aim)
         {
+            ShotProfile profile = stats.ShotProfile;
             int remainingShots = shotsToFire;
             for (int i = 0; i < profile.BurstCount && remainingShots > 0; i++)
             {
@@ -124,8 +126,8 @@ namespace Rounds2.Combat
                     : player.AimDirection;
                 Vector2 burstSpawn = i == 0
                     ? requestedSpawn
-                    : WeaponSpawnPoint.FromShooter(transform.position, burstAim);
-                FireVolley(profile, volleyShots, burstSpawn, burstAim);
+                    : WeaponSpawnPoint.FromShooter(transform.position, burstAim, transform.lossyScale.x);
+                FireVolley(stats, volleyShots, burstSpawn, burstAim);
                 remainingShots -= volleyShots;
 
                 if (i < profile.BurstCount - 1 && remainingShots > 0)
@@ -143,17 +145,18 @@ namespace Rounds2.Combat
                 && !(shield != null && shield.IsShielding);
         }
 
-        private void FireVolley(ShotProfile profile, int projectileCount, Vector2 requestedSpawn, Vector2 aim)
+        private void FireVolley(CombatCardStats stats, int projectileCount, Vector2 requestedSpawn, Vector2 aim)
         {
+            ShotProfile profile = stats.ShotProfile;
             Vector2 baseAim = aim.sqrMagnitude > 0.001f ? aim.normalized : player.AimDirection;
-            Vector2 serverSpawn = WeaponSpawnPoint.FromShooter(transform.position, baseAim);
+            Vector2 serverSpawn = WeaponSpawnPoint.FromShooter(transform.position, baseAim, transform.lossyScale.x);
             Vector2 spawn = WeaponSpawnPoint.ResolveRequestedSpawn(serverSpawn, requestedSpawn, baseAim);
 
             for (int i = 0; i < projectileCount; i++)
             {
                 Vector2 projectileAim = SpreadAim(baseAim, projectileCount, profile.SpreadAngleDegrees, i);
                 Bullet bullet = Instantiate(bulletPrefab, spawn, Quaternion.identity);
-                bullet.Launch(NetworkObject, projectileAim, profile.DamageMultiplier, profile.SpeedMultiplier, profile.ProjectileBounces);
+                bullet.Launch(NetworkObject, projectileAim, profile.DamageMultiplier, profile.SpeedMultiplier, profile.ProjectileScaleMultiplier, profile.ProjectileBounces, stats.LifeStealPercent);
                 Spawn(bullet.gameObject);
             }
         }
@@ -172,8 +175,13 @@ namespace Rounds2.Combat
 
         private ShotProfile CurrentShotProfile()
         {
+            return CurrentCombatStats().ShotProfile;
+        }
+
+        private CombatCardStats CurrentCombatStats()
+        {
             loadout ??= GetComponent<PlayerCardLoadout>();
-            return loadout != null ? loadout.Stats.ShotProfile : ShotProfile.Base;
+            return loadout != null ? loadout.Stats : CombatCardStats.Base;
         }
 
         [Server]

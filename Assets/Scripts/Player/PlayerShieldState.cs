@@ -15,6 +15,8 @@ namespace Rounds2.Player
             Configure(activeSeconds, cooldownSeconds);
         }
 
+        public float CooldownSeconds => cooldownSeconds;
+
         private void Configure(float activeSeconds, float cooldownSeconds)
         {
             if (activeSeconds < 0f)

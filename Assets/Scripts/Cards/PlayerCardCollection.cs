@@ -23,15 +23,21 @@ namespace Rounds2.Cards
         public CombatCardStats BuildStats()
         {
             int magazineSize = CombatCardStats.Base.MagazineSize;
-            float reloadSeconds = CombatCardStats.Base.ReloadSeconds;
+            float reloadMultiplier = 1f;
+            float reloadSecondsDelta = 0f;
             float shieldActiveSeconds = CombatCardStats.Base.ShieldActiveSeconds;
-            float shieldCooldownSeconds = CombatCardStats.Base.ShieldCooldownSeconds;
+            float shieldCooldownMultiplier = 1f;
+            float shieldCooldownSecondsDelta = 0f;
             int projectileCount = CombatCardStats.Base.ShotProfile.ProjectileCount;
             int burstCount = CombatCardStats.Base.ShotProfile.BurstCount;
             float spreadAngleDegrees = CombatCardStats.Base.ShotProfile.SpreadAngleDegrees;
             float projectileSpeedMultiplier = CombatCardStats.Base.ShotProfile.SpeedMultiplier;
             float projectileDamageMultiplier = 1f;
+            float projectileScaleMultiplier = CombatCardStats.Base.ShotProfile.ProjectileScaleMultiplier;
             int projectileBounces = CombatCardStats.Base.ProjectileBounces;
+            int maxHealthDelta = 0;
+            float maxHealthMultiplier = 1f;
+            float lifeStealPercent = 0f;
             HashSet<CardId> appliedNonCumulativeCards = new();
 
             foreach (CardId card in cards)
@@ -42,15 +48,22 @@ namespace Rounds2.Cards
                     continue;
                 }
 
-                reloadSeconds *= definition.ReloadMultiplier;
+                magazineSize += definition.MagazineSizeDelta;
+                reloadMultiplier *= definition.ReloadMultiplier;
+                reloadSecondsDelta += definition.ReloadSecondsDelta;
                 shieldActiveSeconds += definition.ShieldActiveSecondsDelta;
-                shieldCooldownSeconds *= definition.ShieldCooldownMultiplier;
+                shieldCooldownMultiplier *= definition.ShieldCooldownMultiplier;
+                shieldCooldownSecondsDelta += definition.ShieldCooldownSecondsDelta;
                 burstCount += definition.BurstCountDelta;
                 projectileCount += definition.ProjectileCountDelta;
                 spreadAngleDegrees += definition.SpreadAngleDegreesDelta;
                 projectileSpeedMultiplier *= definition.ProjectileSpeedMultiplier;
                 projectileDamageMultiplier *= definition.ProjectileDamageMultiplier;
+                projectileScaleMultiplier *= definition.ProjectileScaleMultiplier;
                 projectileBounces += definition.ProjectileBounces;
+                maxHealthDelta += definition.MaxHealthDelta;
+                maxHealthMultiplier *= definition.MaxHealthMultiplier;
+                lifeStealPercent += definition.LifeStealPercentDelta;
             }
 
             ShotProfile shotProfile = ShotProfile.Create(
@@ -59,15 +72,21 @@ namespace Rounds2.Cards
                 spreadAngleDegrees,
                 projectileSpeedMultiplier,
                 projectileDamageMultiplier,
+                projectileScaleMultiplier,
                 projectileBounces);
+            int maxHealth = Mathf.Max(1, Mathf.RoundToInt((CombatCardStats.Base.MaxHealth + maxHealthDelta) * maxHealthMultiplier));
+            float bodyScale = Mathf.Clamp(0.5f + (maxHealth - CombatCardStats.Base.MaxHealth) * 0.25f / 80f, 0.3f, 2f);
 
             return new CombatCardStats(
-                magazineSize + shotProfile.AmmoCost - ShotProfile.Base.AmmoCost,
-                Mathf.Max(0.25f, reloadSeconds),
+                Mathf.Max(1, magazineSize),
+                Mathf.Max(0.25f, CombatCardStats.Base.ReloadSeconds * reloadMultiplier + reloadSecondsDelta),
                 shieldActiveSeconds,
-                Mathf.Max(0.25f, shieldCooldownSeconds),
+                Mathf.Max(0.25f, CombatCardStats.Base.ShieldCooldownSeconds * shieldCooldownMultiplier + shieldCooldownSecondsDelta),
                 shotProfile,
-                projectileBounces);
+                projectileBounces,
+                maxHealth,
+                bodyScale,
+                lifeStealPercent);
         }
     }
 }

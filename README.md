@@ -14,7 +14,7 @@ The first local 1v1 MVP is accepted as complete.
 - HP / death
 - set, round, and match progression
 - loser-side card draft
-- 8 MVP cards with visible combat effects
+- 11 cumulative cards with visible combat effects
 - match end state
 
 Latest Bot smoke run reached match end during a 10 minute run with no matched runtime errors.

@@ -9,7 +9,7 @@ namespace Rounds2.Development
             ShotProfile shot = stats.ShotProfile;
             return string.Format(
                 System.Globalization.CultureInfo.InvariantCulture,
-                "CARDS {0} | mag {1} reload {2:0.00}s | shot {3}x{4} cost {5} spread {6:0} | dmg x{7:0.00} speed x{8:0.00} bounce {9} | shield {10:0.00}s/{11:0.00}s",
+                "CARDS {0} | mag {1} reload {2:0.00}s | shot {3}x{4} cost {5} spread {6:0} | dmg x{7:0.00} speed x{8:0.00} size x{9:0.00} bounce {10} | shield {11:0.00}s/{12:0.00}s | hp {13} scale x{14:0.00} lifesteal {15:0.00}",
                 cardCount,
                 stats.MagazineSize,
                 stats.ReloadSeconds,
@@ -19,9 +19,13 @@ namespace Rounds2.Development
                 shot.SpreadAngleDegrees,
                 shot.DamageMultiplier,
                 shot.SpeedMultiplier,
+                shot.ProjectileScaleMultiplier,
                 shot.ProjectileBounces,
                 stats.ShieldActiveSeconds,
-                stats.ShieldCooldownSeconds);
+                stats.ShieldCooldownSeconds,
+                stats.MaxHealth,
+                stats.BodyScale,
+                stats.LifeStealPercent);
         }
     }
 }
